@@ -1,0 +1,107 @@
+/* --- 1. CONFIGURAÇÕES GERAIS (LAYOUT CENTRALIZADO) --- */
+body {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-align: center;
+    margin: 0 auto;
+    /* Centraliza o corpo */
+    max-width: 1200px;
+    /* Limite de largura solicitado */
+    padding: 20px;
+    min-height: 100vh;
+}
+
+h1 {
+    margin: 30px 0;
+    font-size: 36px;
+    letter-spacing: -1px;
+}
+
+/* --- 2. CARDS DE CRIPTOMOEDAS (VISUAL PREMIUM) --- */
+#crypto-list {
+    max-width: 450px;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#crypto-list p {
+    background: rgba(30, 41, 59, 0.4);
+    padding: 16px 24px;
+    margin: 0;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    /* Borda sutil de 5% a 10% para efeito de vidro */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    /* Sombra para profundidade */
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+
+    /* Transição suave para hover */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Alinhamento interno */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#crypto-list p:hover {
+    background: rgba(51, 65, 85, 0.6);
+    transform: translateY(-4px);
+    /* Efeito de flutuar */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+}
+
+/* --- 3. CONTAINER DO GRÁFICO (COM ESPAÇAMENTO EXTRA) --- */
+.chart-container {
+    width: 100%;
+    max-width: 900px;
+    height: 400px;
+    margin: 60px auto 40px;
+    /* Margem de 60px no topo conforme solicitado */
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.3);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    box-sizing: border-box;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+}
+
+/* --- 4. RESPONSIVIDADE (MEDIA QUERIES) --- */
+
+/* Desktop grande */
+@media (min-width: 1024px) {
+    .chart-container {
+        height: 500px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .chart-container {
+        height: 280px;
+        margin-top: 40px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    #crypto-list {
+        max-width: 90%;
+    }
+}

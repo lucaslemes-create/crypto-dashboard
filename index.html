@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Dashboard Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+        }
+
+        #crypto-list {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #crypto-list p {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin: 0;
+            transition: color 0.4s ease;
+        }
+
+        canvas {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Crypto Prices 🚀</h1>
+
+    <div id="crypto-list"></div>
+
+    <div class="chart-container">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        let priceHistory = {
+            bitcoin: [],
+            ethereum: [],
+            solana: [],
+            cardano: []
+        };
+
+        let chart;
+        const ctx = document.getElementById("chart");
+
+        // --- 1. CONFIGURAÇÃO INICIAL DO CHART ---
+        chart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: []
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 500,
+                    easing: "easeInOutQuad"
+                },
+                responsive: true,
+                scales: {
+                    x: {
+                        ticks: { color: "white" },
+                        grid: { color: "rgba(255, 255, 255, 0.05)" }
+                    },
+                    y: {
+                        ticks: { color: "white" },
+                        grid: { color: "rgba(255, 255, 255, 0.05)" }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "white",
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    }
+                }
+            }
+        });
+
+        async function loadCrypto() {
+            try {
+                let data = null;
+
+                try {
+                    const response = await fetch("http://localhost:3000/crypto");
+                    if (response.ok) data = await response.json();
+                } catch (e) {
+                    console.log("API offline, simulando volatilidade...");
+                }
+
+                const coins = Object.keys(priceHistory);
+                const names = {
+                    bitcoin: "Bitcoin 🪙",
+                    ethereum: "Ethereum 💎",
+                    solana: "Solana ⚡",
+                    cardano: "Cardano 🔵"
+                };
+
+                // Lógica de Preenchimento de Dados
+                coins.forEach(coin => {
+                    if (!priceHistory[coin]) priceHistory[coin] = [];
+
+                    let lastPrice;
+                    if (priceHistory[coin].length > 0) {
+                        lastPrice = priceHistory[coin][priceHistory[coin].length - 1];
+                    } else if (data && data[coin]?.usd) {
+                        lastPrice = data[coin].usd;
+                    } else {
+                        lastPrice = 100;
+                    }
+
+                    const variation = (Math.random() - 0.5) * (lastPrice * 0.03);
+                    const newPrice = lastPrice + variation;
+                    priceHistory[coin].push(newPrice);
+
+                    if (priceHistory[coin].length > 40) priceHistory[coin].shift();
+                });
+
+                // --- 2. ATUALIZA LISTA (Com Intl.NumberFormat e Cores Dinâmicas) ---
+                const container = document.getElementById("crypto-list");
+
+                coins.forEach(coin => {
+                    let p = document.getElementById(coin);
+                    if (!p) {
+                        p = document.createElement("p");
+                        p.id = coin;
+                        container.appendChild(p);
+                    }
+
+                    const current = priceHistory[coin][priceHistory[coin].length - 1];
+                    const previous = priceHistory[coin][priceHistory[coin].length - 2];
+
+                    let color = "white";
+                    if (previous) {
+                        color = current > previous ? "#22c55e" : "#ef4444";
+                    }
+
+                    const priceToShow = data && data[coin]?.usd ? data[coin].usd : current;
+
+                    // Formatação Profissional de Moeda
+                    const formattedPrice = new Intl.NumberFormat("en-US", {
+                        style: "currency",
+                        currency: "USD"
+                    }).format(priceToShow);
+
+                    p.innerText = `${names[coin]}: ${formattedPrice}`;
+                    p.style.color = color;
+                });
+
+                // --- 3. ATUALIZA GRÁFICO (Scroll de Histórico e Estilo Fill) ---
+                const maxLength = Math.max(...Object.values(priceHistory).map(arr => arr.length));
+
+                // Eixo X numerado (1, 2, 3...) baseado no histórico do Bitcoin
+                chart.data.labels = priceHistory.bitcoin.map((_, i) => i + 1);
+
+                chart.data.datasets = coins.map(coin => {
+                    const dataArr = priceHistory[coin];
+                    const last = dataArr[dataArr.length - 1];
+                    const prev = dataArr[dataArr.length - 2];
+                    const color = prev && last > prev ? "#22c55e" : "#ef4444";
+
+                    return {
+                        label: names[coin],
+                        data: dataArr,
+                        borderColor: color,
+                        backgroundColor: color + "33", // Cor com 20% de transparência
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointRadius: 0
+                    };
+                });
+
+                chart.update();
+
+            } catch (error) {
+                console.error("Erro na atualização:", error);
+            }
+        }
+
+        loadCrypto();
+        setInterval(loadCrypto, 3000);
+    </script>
+</body>
+
+</html>
